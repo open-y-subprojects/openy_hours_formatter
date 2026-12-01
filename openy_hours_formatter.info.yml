@@ -6,3 +6,4 @@ package: YMCA Website Services
 dependencies:
   - openy_field_hours:openy_field_hours
   - openy_system:openy_system
+upgrade_tool_tracked: true
