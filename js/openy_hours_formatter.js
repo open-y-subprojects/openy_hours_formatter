@@ -1,25 +1,46 @@
-(function ($, once) {
+(function (once) {
 
   "use strict";
+
+  /**
+   * Hides the clicked link, shows the opposite link next to it and toggles
+   * the branch hours that sit beside the opposite link.
+   */
+  function switchLinks(link, oppositeSelector, hideHours) {
+    link.classList.add('hidden');
+    link.parentElement.querySelectorAll(oppositeSelector).forEach(function (opposite) {
+      opposite.classList.remove('hidden');
+      opposite.parentElement.querySelectorAll('.branch-hours').forEach(function (hours) {
+        hours.classList.toggle('hidden', hideHours);
+      });
+    });
+  }
+
+  /**
+   * Sets the text of every element; undefined leaves the text as it is.
+   */
+  function setText(elements, text) {
+    if (typeof text === 'undefined') {
+      return;
+    }
+    elements.forEach(function (element) {
+      element.textContent = text;
+    });
+  }
+
   Drupal.behaviors.openy_hours_formatter = {
     attach: function (context, settings) {
-      $(once('today-hours-show-link', '.today-hours .show-link')).on('click', function (e) {
-        e.preventDefault();
-        $(this)
-          .addClass('hidden')
-          .parent()
-          .find('.hide-link').removeClass('hidden')
-          .parent()
-          .find('.branch-hours').removeClass('hidden');
+      once('today-hours-show-link', '.today-hours .show-link').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          switchLinks(link, '.hide-link', false);
+        });
       });
-      $(once('today-hours-hide-link', '.today-hours .hide-link')).on('click', function (e) {
-        e.preventDefault();
-        $(this)
-          .addClass('hidden')
-          .parent()
-          .find('.show-link').removeClass('hidden')
-          .parent()
-          .find('.branch-hours').addClass('hidden');
+      once('today-hours-hide-link', '.today-hours .hide-link').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          switchLinks(link, '.show-link', true);
+        });
       });
     }
   };
@@ -27,7 +48,7 @@
   // Applied show/hide today hours functionality for Map.
   Drupal.behaviors.leafletPopupObserver = {
     attach: function (context, settings) {
-      $(once('leaflet-observer', 'body', context)).each(function () {
+      once('leaflet-observer', 'body', context).forEach(function () {
         const observer = new MutationObserver(function (mutations) {
           mutations.forEach(function (mutation) {
             mutation.addedNodes.forEach(function (node) {
@@ -75,7 +96,7 @@
         drupalSettings.openy_hours_formatter = {};
       }
 
-      var $todayHours = $('.today-hours > .today');
+      var todayHours = document.querySelectorAll('.today-hours > .today');
       var hoursData = [];
       var branchHours = drupalSettings.openy_hours_formatter.branch_hours || [];
       var tz = drupalSettings.openy_hours_formatter.tz || 'America/New York';
@@ -101,10 +122,10 @@
         var exceptions = []; // Holidays and other day exceptions will come later.
 
         if (typeof exceptions[todayString] != 'undefined') {
-          $todayHours.text(exceptions[todayString]);
+          setText(todayHours, exceptions[todayString]);
         }
         else {
-          $todayHours.text(hours[dayOfWeek]);
+          setText(todayHours, hours[dayOfWeek]);
         }
       }
     },
@@ -117,11 +138,11 @@
      */
     attach: function (context, settings) {
 
-      var $todayHours = $('.today-hours > .today');
+      var todayHours = document.querySelectorAll('.today-hours > .today');
       var onceClass = 'refresh-interval-set';
 
       // Bail out if there's already refresh action set.
-      if (!$todayHours.hasClass(onceClass)) {
+      if (!Array.from(todayHours).some(function (element) { return element.classList.contains(onceClass); })) {
 
         // This will ensure that if people leave the tab open or the page comes back
         // into memory on a phone the hour will always be correct.
@@ -129,9 +150,11 @@
 
         // Run for the first time.
         this.updateTodayHours();
-        $todayHours.addClass(onceClass);
+        todayHours.forEach(function (element) {
+          element.classList.add(onceClass);
+        });
       }
     }
 
   };
-})(jQuery, once);
+})(once);
