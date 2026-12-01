@@ -29,22 +29,22 @@ function openy_hours_formatter_token_info() {
 
   $info['types']['openy_hours'] = [
     'name' => t('Open Y Hours'),
-    'description' => t('Tokens related to Open Y branch_hours information.')
+    'description' => t('Tokens related to Open Y branch_hours information.'),
   ];
 
   $info['tokens']['openy_hours']['day_of_week'] = [
     'name' => t('Day of Week'),
-    'description' => t('An array of days for "dayOfWeek".')
+    'description' => t('An array of days for "dayOfWeek".'),
   ];
 
   $info['tokens']['openy_hours']['opens'] = [
     'name' => t('Opens'),
-    'description' => t('An hours string for "open".')
+    'description' => t('An hours string for "open".'),
   ];
 
   $info['tokens']['openy_hours']['closes'] = [
     'name' => t('Closes'),
-    'description' => t('An hours string for "closes".')
+    'description' => t('An hours string for "closes".'),
   ];
 
   return $info;
@@ -74,7 +74,7 @@ function openy_hours_formatter_tokens($type, $tokens, array $data, array $option
       foreach ($days as $key => $day) {
         // If we can find hours, set them, otherwise Google recommends
         // "set both opens and closes properties to '00:00'" for closed.
-        if ($hours = $node->field_branch_hours->{'hours_'.$key}) {
+        if ($hours = $node->field_branch_hours->{'hours_' . $key}) {
           // Use only the leading time range so trailing notes such as
           // "Closed July 4th" cannot corrupt the closing time.
           // A single clock time: an hour (8, 12), optional minutes (:30) and
@@ -119,12 +119,15 @@ function openy_hours_formatter_tokens($type, $tokens, array $data, array $option
           case 'day_of_week':
             $replacements[$original] = implode(',', $days);
             break;
+
           case 'opens':
             $replacements[$original] = implode(',', $opens);
             break;
+
           case 'closes':
             $replacements[$original] = implode(',', $closes);
             break;
+
           default:
             break;
         }

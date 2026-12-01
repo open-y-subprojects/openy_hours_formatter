@@ -104,13 +104,11 @@ class CustomHoursToday extends CustomHoursFormatterDefault {
               'branch_hours' => $js_settings,
               'tz' => \Drupal::config('system.date')->get('timezone')['default'],
               'keys' => array_keys($js_settings),
-            ]
-          ]
+            ],
+          ],
         ],
       ];
     }
-
-
 
     return $elements;
   }
